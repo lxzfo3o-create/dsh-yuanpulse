@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "YuanPulse · live CNY ledger",
+    "description": "A live CNY ledger beside the composer. See cache, input, output, and cost for every turn and call, with honest ranges for uncertain peak hours and explicit gaps for missing receipts. Local projection only; no model calls.",
+    "detail": "docs/DETAIL.md"
+  }
+}

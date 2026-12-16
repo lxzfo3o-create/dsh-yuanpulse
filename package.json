@@ -1,0 +1,43 @@
+{
+  "name": "@local/dsh-yuanpulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "YuanPulse 元息 — a zero-token, integer-exact live CNY pulse for every DeepSeek Harness conversation.",
+  "type": "module",
+  "main": "index.js",
+  "sideEffects": false,
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale",
+    "src",
+    "docs",
+    "scripts",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "pack:check": "node scripts/audit-package.mjs"
+  },
+  "keywords": ["dsh", "dsh-plugin", "yuanpulse", "token", "cost", "cny"],
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "icon": "./icon.svg",
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-slots"]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+- insert:
+    - id: yuanpulse
+      name: '@local/dsh-yuanpulse'

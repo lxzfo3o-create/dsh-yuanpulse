@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">YuanPulse · 元息</title>
+  <desc id="desc">A gold yuan coin carrying a pulse line on deep jade.</desc>
+  <defs>
+    <linearGradient id="jade" x1="20" y1="10" x2="236" y2="246" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#183f3b"/>
+      <stop offset="0.55" stop-color="#0e2a29"/>
+      <stop offset="1" stop-color="#081a1d"/>
+    </linearGradient>
+    <linearGradient id="coin" x1="68" y1="52" x2="186" y2="208" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe3a0"/>
+      <stop offset="0.5" stop-color="#ffbd62"/>
+      <stop offset="1" stop-color="#ec8e42"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.42" r="0.6">
+      <stop offset="0" stop-color="#ffd58a" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ffd58a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#jade)"/>
+  <rect x="12" y="12" width="232" height="232" rx="47" fill="none" stroke="#f7bf6f" stroke-opacity="0.22" stroke-width="1.5"/>
+  <circle cx="128" cy="128" r="118" fill="url(#halo)"/>
+  <circle cx="128" cy="128" r="84" fill="url(#coin)"/>
+  <circle cx="128" cy="128" r="76" fill="none" stroke="#6e3516" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="128" cy="128" r="72" fill="none" stroke="#ffe8b4" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <g fill="none" stroke="#102c2a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M88 76 128 123 168 76"/>
+    <path d="M128 123v67"/>
+    <path d="M94 136h68"/>
+    <path d="M102 163h52"/>
+  </g>
+  <g fill="none" stroke="#fff2c9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M45 136h12l7-13 9 25 9-32 10 32 8-23 6 11h15"/>
+    <path d="M194 136h-12l-7-9-8 18-8-27-9 27-7-14-4 5h-8"/>
+  </g>
+</svg>

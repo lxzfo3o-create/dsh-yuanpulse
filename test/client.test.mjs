@@ -60,7 +60,7 @@ test('every displayed CNY amount has exactly four decimals and rounds half-up fo
   }
 })
 
-test('apply registers one locale and both display slots through lifecycle effects', () => {
+test('apply registers locale, two display slots and the sidebar cost column through lifecycle effects', () => {
   const { plugin } = boot()
   const slots = [], locales = [], effects = []
   plugin.apply({
@@ -71,12 +71,14 @@ test('apply registers one locale and both display slots through lifecycle effect
       register(options) { slots.push(options); return () => {} },
     },
   })
-  assert.equal(effects.length, 3)
+  assert.equal(effects.length, 4)
   assert.equal(locales.length, 1)
   assert.equal(locales[0][0], 'yuanPulse')
   assert.ok(locales[0][1].zh && locales[0][1].en)
-  assert.deepEqual(slots.map(slot => slot.name).sort(), ['conversation.chat.turnTail', 'conversation.composer.dock'])
-  assert.equal(new Set(slots.map(slot => slot.id)).size, 2)
+  assert.deepEqual(slots.map(slot => slot.name).sort(), [
+    'conversation.chat.turnTail', 'conversation.composer.dock', 'sidebar.session.row.trailing',
+  ])
+  assert.equal(new Set(slots.map(slot => slot.id)).size, 3)
 })
 
 test('zh and en client dictionaries have identical non-empty keys', () => {
@@ -145,6 +147,118 @@ test('sync status helper distinguishes pending, checking, live, failure, and unr
   assert.equal(syncDisplay({ data: null, unreachable: true }, t).state, 'unreachable')
   assert.equal(syncDisplay({ data: null, unreachable: false }, t).state, 'pending')
   assert.equal(syncDisplay(null, t).state, 'pending')
+})
+
+test('font size preference is bounded, half-point stepped, and safe without storage', () => {
+  const f = boot().plugin.formatters
+  assert.equal(f.clampFontSize(undefined), 12.5)
+  assert.equal(f.clampFontSize(''), 12.5)
+  assert.equal(f.clampFontSize('nonsense'), 12.5)
+  assert.equal(f.clampFontSize(2), 11)
+  assert.equal(f.clampFontSize(99), 16)
+  assert.equal(f.clampFontSize('13.3'), 13.5)
+  assert.equal(f.clampFontSize('14.4'), 14.5)
+  assert.equal(f.fontSizeLabel('14'), '14px')
+  assert.equal(f.fontSizeLabel(null), '12.5px')
+  const values = new Map()
+  const storage = { getItem: key => values.has(key) ? values.get(key) : null, setItem: (key, value) => values.set(key, value) }
+  assert.equal(f.readFontPreference(storage), 12.5)
+  assert.equal(f.saveFontPreference('20', storage), 16)
+  assert.equal(values.get('dsh-yuanpulse.font-size'), '16')
+  assert.equal(f.readFontPreference(storage), 16)
+  assert.equal(f.readFontPreference({ getItem() { throw new Error('denied') } }), 12.5)
+  assert.equal(f.saveFontPreference('12', { setItem() { throw new Error('denied') } }), 12)
+})
+
+test('overview validator accepts only bounded accounting-only rows', () => {
+  const { isSessionOverview, isNanoString } = boot().plugin.formatters
+  const row = {
+    id: 's1', costLowNano: '10', costHighNano: '20', pricedCalls: 1, unpricedCalls: 0,
+    gaps: 0, totalTokens: 22, firstAt: 1, lastAt: 2, trend: [{ at: 2, low: '10', high: '20' }],
+  }
+  const good = { schema: 1, generatedAt: 100, sessions: [row], skipped: 0 }
+  assert.equal(isSessionOverview(good), true)
+  assert.equal(isSessionOverview({ ...good, sessions: [] }), true)
+  assert.equal(isSessionOverview(null), false)
+  assert.equal(isSessionOverview({ ...good, schema: 2 }), false)
+  assert.equal(isSessionOverview({ ...good, generatedAt: NaN }), false)
+  assert.equal(isSessionOverview({ ...good, sessions: [{ ...row, id: '' }] }), false)
+  assert.equal(isSessionOverview({ ...good, sessions: [{ ...row, costLowNano: 10 }] }), false)
+  assert.equal(isSessionOverview({ ...good, sessions: [{ ...row, costHighNano: '-1' }] }), false)
+  assert.equal(isSessionOverview({ ...good, sessions: [{ ...row, costHighNano: '01' }] }), false)
+  assert.equal(isSessionOverview({ ...good, sessions: [{ ...row, pricedCalls: -1 }] }), false)
+  assert.equal(isSessionOverview({ ...good, sessions: [{ ...row, gaps: '2' }] }), false)
+  assert.equal(isSessionOverview({ ...good, sessions: [{ ...row, firstAt: 'yesterday' }] }), false)
+  assert.equal(isSessionOverview({ ...good, sessions: [{ ...row, trend: Array(17).fill(row.trend[0]) }] }), false)
+  assert.equal(isSessionOverview({ ...good, sessions: [{ ...row, trend: [{ at: 1, low: '1', high: 2 }] }] }), false)
+  assert.equal(isSessionOverview({ ...good, recent: [{ secret: 'never' }] }), true)
+  assert.equal(isNanoString('0'), true)
+  assert.equal(isNanoString(''), false)
+  assert.equal(isNanoString('1.5'), false)
+  assert.equal(isNanoString(42), false)
+})
+
+test('session sorting keeps BigInt precision, tie-breaks deterministically, and never mutates', () => {
+  const { sortSessionRows, summarizeSessions } = boot().plugin.formatters
+  const plain = value => JSON.parse(JSON.stringify(value))
+  const rows = [
+    { id: 'a', costLowNano: '90071992547409930000', costHighNano: '90071992547409930000', pricedCalls: 1, lastAt: 10 },
+    { id: 'b', costLowNano: '90071992547409940000', costHighNano: '90071992547409940000', pricedCalls: 1, lastAt: 9 },
+    { id: 'c', costLowNano: '100', costHighNano: '90071992547409940000', pricedCalls: 1, lastAt: 8 },
+    { id: 'd', costLowNano: '200', costHighNano: '90071992547409940000', pricedCalls: 1, lastAt: 7 },
+    { id: 'e', costLowNano: '1', costHighNano: '1', pricedCalls: 0, unpricedCalls: 2, lastAt: 99 },
+  ]
+  const copy = rows.slice()
+  assert.deepEqual(sortSessionRows(rows, 'expensive').map(row => row.id), ['b', 'd', 'c', 'a', 'e'])
+  assert.deepEqual(sortSessionRows(rows, 'recent').map(row => row.id), ['e', 'a', 'b', 'c', 'd'])
+  assert.deepEqual(rows, copy)
+  assert.deepEqual(plain(summarizeSessions(rows)), {
+    low: '180143985094819870300', high: '360287970189639750000',
+  })
+  assert.deepEqual(plain(summarizeSessions(null)), { low: '0', high: '0' })
+  assert.deepEqual(plain(summarizeSessions([{ pricedCalls: 0, costLowNano: '9', costHighNano: '99' }])), { low: '0', high: '0' })
+})
+
+test('cost spark geometry stays exact enough for display and handles single, zero, and capped sequences', () => {
+  const { trendGeometry, trendPointsFromTurns } = boot().plugin.formatters
+  const plain = value => JSON.parse(JSON.stringify(value))
+  const one = trendGeometry([{ at: 1, high: '5', low: '5' }], 132, 36)
+  assert.ok(one)
+  assert.equal(one.line, 'M66.00 5.00')
+  assert.equal(one.area, null)
+  assert.deepEqual(plain(one.points), [[66, 5]])
+  assert.equal(trendGeometry([], 132, 36), null)
+  assert.equal(trendGeometry(null, 132, 36), null)
+  assert.equal(trendGeometry([{ high: 5 }], 132, 36), null)
+  const zero = trendGeometry([{ high: '0' }, { high: '0' }], 132, 36)
+  assert.equal(zero.line, 'M4.00 32.00 L128.00 32.00')
+  const large = trendGeometry([{ high: '1000000000000000000000000000000' }, { high: '500000000000000000000000000000' }], 132, 36)
+  assert.deepEqual(plain(large.points), [[4, 5], [128, 18.5]])
+  assert.ok(large.area.startsWith('M4.00 5.00'))
+  const many = Array.from({ length: 20 }, (_, index) => ({ at: index, high: String(index + 1) }))
+  const capped = trendGeometry(many, 132, 36)
+  assert.equal(capped.points.length, 16)
+  assert.ok(capped.points[0][1] > capped.points[15][1])
+  const turns = [
+    { turn: 5, pricedCalls: 1, firstAt: 10, lastAt: 20, costLowNano: '10', costHighNano: '20' },
+    { turn: 4, pricedCalls: 0, firstAt: 9, lastAt: 9, costLowNano: '0', costHighNano: '0' },
+    { turn: 3, pricedCalls: 2, firstAt: 6, lastAt: 8, costLowNano: '5', costHighNano: '8' },
+  ]
+  assert.deepEqual(plain(trendPointsFromTurns(turns)), [
+    { at: 8, low: '5', high: '8' }, { at: 20, low: '10', high: '20' },
+  ])
+})
+
+test('overview labels use shared money formatting and hide private identifiers behind titles when known', () => {
+  const { sessionDisplayName, sessionCostText } = boot().plugin.formatters
+  const t = (key, params) => key + (params ? JSON.stringify(params) : '')
+  assert.equal(sessionDisplayName({ id: 'abc' }, { byId: { abc: { displayTitle: 'Project alpha' } } }, t), 'Project alpha')
+  assert.match(sessionDisplayName({ id: 'a-very-long-session-id-12345678' }, null, t), /overview\.untitled/)
+  const priced = { pricedCalls: 2, unpricedCalls: 0, costLowNano: '123450000', costHighNano: '123450000' }
+  assert.equal(sessionCostText(priced, t), '¥0.1235')
+  assert.equal(sessionCostText({ ...priced, costLowNano: '100000000', costHighNano: '200000000' }, t), '¥0.1000 – ¥0.2000')
+  assert.equal(sessionCostText({ pricedCalls: 0, unpricedCalls: 1 }, t), 'common.unpriced')
+  assert.equal(sessionCostText({ pricedCalls: 0, unpricedCalls: 0 }, t), 'session.noReceipt')
 })
 
 test('host entry stays a named projection and rate-sync module with zero direct network calls', () => {

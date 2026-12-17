@@ -25,10 +25,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-          package-manager-cache: false
 
       - name: Run unit, client, sync, and overview tests
-        run: node --test --test-isolation=none test/*.test.mjs
+        run: node --test --experimental-test-isolation=none test/*.test.mjs
 
       - name: Audit package boundaries and release assets
         run: node scripts/audit-package.mjs

@@ -87,7 +87,7 @@
 ## 开发与验证
 
 ```bash
-node --test --test-isolation=none test/*.test.mjs   # 纯函数/投影/客户端装载测试
+node --test --experimental-test-isolation=none test/*.test.mjs   # 纯函数/投影/客户端装载测试
 node scripts/audit-package.mjs                      # 资产、导出、声明与零模型调用静态审计
 ```
 

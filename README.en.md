@@ -167,8 +167,7 @@ such as the font size, kept in localStorage. No cookie,
 ## Development and verification
 
 ```bash
-cd yuanpulse
-node --test --test-isolation=none test/*.test.mjs   # 49 tests
+node --test --experimental-test-isolation=none test/*.test.mjs   # 49 tests
 node scripts/audit-package.mjs                      # static package audit
 ```
 

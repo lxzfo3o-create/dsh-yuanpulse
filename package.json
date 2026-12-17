@@ -30,7 +30,7 @@
     "test"
   ],
   "scripts": {
-    "test": "node --test --test-isolation=none test/*.test.mjs",
+    "test": "node --test --experimental-test-isolation=none test/*.test.mjs",
     "pack:check": "node scripts/audit-package.mjs"
   },
   "keywords": ["dsh", "dsh-plugin", "yuanpulse", "token", "cost", "cny", "i18n"],

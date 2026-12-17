@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test & package (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+
+      - name: Run unit, client, sync, and overview tests
+        run: node --test --test-isolation=none test/*.test.mjs
+
+      - name: Audit package boundaries and release assets
+        run: node scripts/audit-package.mjs
+
+      - name: Build release artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          npm pack --pack-destination release --ignore-scripts
+          zip -qr "release/yuanpulse-${{ matrix.node }}.zip" . -x 'release/*' '.git/*'
+          (cd release && sha256sum *.tgz *.zip > SHA256SUMS-${{ matrix.node }}.txt)
+
+      - name: Upload verified artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: yuanpulse-node-${{ matrix.node }}
+          path: release/*
+          if-no-files-found: error

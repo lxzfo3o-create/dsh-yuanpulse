@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-yuanpulse",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "YuanPulse 元息 — a zero-token, integer-exact live CNY pulse for every DeepSeek Harness conversation.",
   "type": "module",
@@ -22,14 +22,27 @@
     "src",
     "docs",
     "scripts",
-    "README.md"
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    ".github",
+    "test"
   ],
   "scripts": {
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test --test-isolation=none test/*.test.mjs",
     "pack:check": "node scripts/audit-package.mjs"
   },
-  "keywords": ["dsh", "dsh-plugin", "yuanpulse", "token", "cost", "cny"],
+  "keywords": ["dsh", "dsh-plugin", "yuanpulse", "token", "cost", "cny", "i18n"],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lxzfo3o-create/dsh-yuanpulse.git"
+  },
+  "homepage": "https://github.com/lxzfo3o-create/dsh-yuanpulse#readme",
+  "bugs": {
+    "url": "https://github.com/lxzfo3o-create/dsh-yuanpulse/issues"
+  },
   "engines": { "node": ">=22" },
   "icon": "./icon.svg",
   "dsh": {

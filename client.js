@@ -27,6 +27,14 @@ window.__ModuleLoader__.load({
     const RATE_POLL_LIVE_MS = 15_000
     const RATE_POLL_BUSY_MS = 800
     const RATE_POLL_RETRY_MS = 8_000
+    const SESSION_STATUS_PATH = '/yuanpulse/sessions'
+    const SESSION_POLL_MS = 20_000
+    const SESSION_SPARK_POINTS = 16
+    const FONT_STORAGE_KEY = 'dsh-yuanpulse.font-size'
+    const FONT_SIZE_DEFAULT = 12.5
+    const FONT_SIZE_MIN = 11
+    const FONT_SIZE_MAX = 16
+    const FONT_SIZE_STEP = 0.5
 
     /* ------------------------------------------------------------------ */
     /* Copy: Chinese is the authoring locale; English mirrors every key.   */
@@ -173,6 +181,51 @@ window.__ModuleLoader__.load({
       'tail.saved': '缓存省 {money}',
       'tail.unpricedExtra': '+{count} 待核',
       'tail.title': '元息 · 按公开人民币目录价折算的逐轮回执；点击输入框旁的“元息”查看完整账本',
+      'nav.aria': '账本视图',
+      'nav.session': '本会话账本',
+      'nav.overview': '会话总览',
+      'font.label': '字号',
+      'font.aria': '调整账本字号',
+      'session.noReceipt': '无可用回执',
+      'session.costTitle': '元息 · 本会话已定价回执：{money}',
+      'session.costRangeTitle': '元息 · 本会话已定价回执区间：{money}',
+      'session.unpricedTitle': '元息 · 另有 {count} 笔回执待核价，未估算为 ¥0',
+      'session.gapBadge': '缺口 {count}',
+      'session.gapTitle': '元息 · 另有 {count} 条调用事件没有可用用量回执，未计入金额',
+      'trend.label': '逐轮费用趋势',
+      'trend.window': '最近 {count} 轮',
+      'trend.aria': '最近 {count} 轮已定价费用趋势，取区间上限',
+      'overview.eyebrow': '全部会话 · 已定价回执合计',
+      'overview.noCost': '尚无已定价回执',
+      'overview.count': '{count} 个会话',
+      'overview.sort': '排序',
+      'overview.sortAria': '会话排序方式',
+      'overview.sortExpensive': '最贵优先',
+      'overview.sortRecent': '最近活跃',
+      'overview.expensiveHint': '按已定价回执的高值排序，上限相同再比较低值',
+      'overview.recentHint': '按最近一笔回执时间排序',
+      'overview.generatedAt': '{time} 更新',
+      'overview.stale': '实时汇总暂不可用，显示上次结果',
+      'overview.unavailable': '实时会话汇总暂不可用',
+      'overview.unavailableHint': '宿主服务尚未就绪；稍后重试，本会话账本不受影响。',
+      'overview.loading': '正在汇总本机会话回执…',
+      'overview.refreshing': '正在刷新…',
+      'overview.refresh': '刷新',
+      'overview.refreshTitle': '立即在宿主本地重新汇总全部会话；不调用模型',
+      'overview.skipped': '{count} 个会话暂不可读取',
+      'overview.sortNote': '排序取已定价费用高值，区间按上限；未定价与缺口不计入金额。',
+      'overview.colSession': '会话',
+      'overview.colTrend': '逐轮趋势',
+      'overview.colCost': '已定价费用',
+      'overview.empty': '还没有可汇总的会话回执。',
+      'overview.emptyHint': '开始对话后，这里会自动出现本机会话费用排行。',
+      'overview.untitled': '未命名会话 · {short}',
+      'overview.current': '当前',
+      'overview.richest': '最高',
+      'overview.meta': '{calls} 次调用 · {tokens} tokens',
+      'overview.unpricedExtra': '另 {count} 笔待核',
+      'overview.gapsSub': '另有缺口 {count}',
+      'overview.rowTrend': '「{title}」逐轮已定价费用趋势',
     }
 
     const en = {
@@ -316,6 +369,51 @@ window.__ModuleLoader__.load({
       'tail.saved': 'cache saved {money}',
       'tail.unpricedExtra': '+{count} unpriced',
       'tail.title': 'YuanPulse · per-turn receipt at public CNY API list price; click YuanPulse beside the composer for the full ledger',
+      'nav.aria': 'Ledger views',
+      'nav.session': 'Session ledger',
+      'nav.overview': 'All sessions',
+      'font.label': 'Size',
+      'font.aria': 'Adjust ledger text size',
+      'session.noReceipt': 'No usable receipts',
+      'session.costTitle': 'YuanPulse · this session, priced receipts: {money}',
+      'session.costRangeTitle': 'YuanPulse · this session, priced receipt range: {money}',
+      'session.unpricedTitle': 'YuanPulse · {count} more receipts are awaiting a price and were not treated as ¥0',
+      'session.gapBadge': '{count} gaps',
+      'session.gapTitle': 'YuanPulse · {count} call events have no usable usage receipt and are excluded from money',
+      'trend.label': 'Cost by turn',
+      'trend.window': 'last {count} turns',
+      'trend.aria': 'Priced cost trend for the last {count} turns, using the upper bound of each range',
+      'overview.eyebrow': 'All sessions · priced receipt subtotal',
+      'overview.noCost': 'No priced receipts yet',
+      'overview.count': '{count} sessions',
+      'overview.sort': 'Sort',
+      'overview.sortAria': 'Sort sessions',
+      'overview.sortExpensive': 'Costliest first',
+      'overview.sortRecent': 'Most recent',
+      'overview.expensiveHint': 'Order by the high bound of priced receipts, then by the low bound',
+      'overview.recentHint': 'Order by the latest receipt time',
+      'overview.generatedAt': 'Updated {time}',
+      'overview.stale': 'Live rollup unavailable; showing the last result',
+      'overview.unavailable': 'The live session rollup is unavailable',
+      'overview.unavailableHint': 'The host service is not ready yet; try again shortly. Your session ledger is unaffected.',
+      'overview.loading': 'Rolling up local session receipts…',
+      'overview.refreshing': 'Refreshing…',
+      'overview.refresh': 'Refresh',
+      'overview.refreshTitle': 'Recompute the local roll-up of every session now on the host; uses no model',
+      'overview.skipped': '{count} sessions could not be read',
+      'overview.sortNote': 'Sorting uses the priced high bound, or the upper end of a range; unpriced calls and gaps are excluded from money.',
+      'overview.colSession': 'Session',
+      'overview.colTrend': 'Turn trend',
+      'overview.colCost': 'Priced cost',
+      'overview.empty': 'No session receipts to summarize yet.',
+      'overview.emptyHint': 'Start a conversation and the local session cost ranking will appear here automatically.',
+      'overview.untitled': 'Untitled session · {short}',
+      'overview.current': 'Current',
+      'overview.richest': 'Highest',
+      'overview.meta': '{calls} calls · {tokens} tokens',
+      'overview.unpricedExtra': '+{count} unpriced',
+      'overview.gapsSub': '{count} more gaps',
+      'overview.rowTrend': 'Priced cost by turn for “{title}”',
     }
 
     function translate(dict, key, params) {
@@ -582,11 +680,277 @@ window.__ModuleLoader__.load({
     }
 
     /* ------------------------------------------------------------------ */
+    /* Local display preferences and the read-only session overview feed.  */
+    /* Both live entirely in this browser; neither is sent to a model.     */
+    /* ------------------------------------------------------------------ */
+
+    function clampFontSize(raw) {
+      if (raw === null || raw === undefined || raw === '') return FONT_SIZE_DEFAULT
+      const numeric = Number(raw)
+      if (!Number.isFinite(numeric)) return FONT_SIZE_DEFAULT
+      const clamped = Math.min(FONT_SIZE_MAX, Math.max(FONT_SIZE_MIN, numeric))
+      return Math.round(clamped / FONT_SIZE_STEP) * FONT_SIZE_STEP
+    }
+
+    function fontSizeLabel(raw) {
+      return clampFontSize(raw).toFixed(1).replace(/\.0$/, '') + 'px'
+    }
+
+    function readFontPreference(storage) {
+      try {
+        const source = storage || (typeof localStorage !== 'undefined' ? localStorage : null)
+        return clampFontSize(source ? source.getItem(FONT_STORAGE_KEY) : null)
+      } catch (error) {
+        return FONT_SIZE_DEFAULT
+      }
+    }
+
+    function saveFontPreference(raw, storage) {
+      const next = clampFontSize(raw)
+      try {
+        const target = storage || (typeof localStorage !== 'undefined' ? localStorage : null)
+        if (target) target.setItem(FONT_STORAGE_KEY, String(next))
+      } catch (error) {
+        // Storage can be unavailable in hardened webviews; the slider still works in memory.
+      }
+      return next
+    }
+
+    function useFontPreference() {
+      const [fontSize, setFontState] = useState(() => readFontPreference())
+      const setFontSize = useCallback(value => {
+        const next = saveFontPreference(value)
+        setFontState(next)
+      }, [])
+      return [fontSize, setFontSize]
+    }
+
+    function isNanoString(value) {
+      return typeof value === 'string' && /^(0|[1-9][0-9]*)$/.test(value)
+    }
+
+    /** Validate the host's compact accounting-only session roll-up. */
+    function isSessionOverview(value) {
+      if (!value || typeof value !== 'object' || Array.isArray(value) ||
+        value.schema !== 1 || !Number.isFinite(value.generatedAt) || !Array.isArray(value.sessions)) return false
+      return value.sessions.every(row => Boolean(
+        row && typeof row === 'object' && typeof row.id === 'string' && row.id.length > 0 &&
+        isNanoString(row.costLowNano) && isNanoString(row.costHighNano) &&
+        Number.isFinite(row.pricedCalls) && row.pricedCalls >= 0 &&
+        Number.isFinite(row.unpricedCalls) && row.unpricedCalls >= 0 &&
+        Number.isFinite(row.gaps) && row.gaps >= 0 &&
+        Number.isFinite(row.totalTokens) && row.totalTokens >= 0 &&
+        (row.firstAt === null || Number.isFinite(row.firstAt)) &&
+        (row.lastAt === null || Number.isFinite(row.lastAt)) &&
+        Array.isArray(row.trend) && row.trend.length <= SESSION_SPARK_POINTS &&
+        row.trend.every(point => Boolean(
+          point && Number.isFinite(point.at) && isNanoString(point.low) && isNanoString(point.high)
+        ))
+      ))
+    }
+
+    const overviewStore = {
+      snapshot: { data: null, queried: false, unreachable: false },
+      listeners: new Set(),
+      inFlight: null,
+      timer: null,
+      onVisibility: null,
+    }
+
+    function emitOverview() {
+      for (const listener of Array.from(overviewStore.listeners)) {
+        try { listener(overviewStore.snapshot) } catch (error) { /* one row must not starve the rest */ }
+      }
+    }
+
+    /**
+     * One shared, read-only request path for every sidebar cost column and the
+     * ledger. Credentials stay same-origin; no session ids or titles are sent
+     * to any third party and no model is invoked.
+     */
+    function refreshSessionOverview(force) {
+      if (overviewStore.inFlight) return overviewStore.inFlight
+      let controller = null
+      let abortTimer = null
+      if (typeof AbortController === 'function') controller = new AbortController()
+      if (controller) abortTimer = setTimeout(() => {
+        try { controller.abort() } catch (error) { /* timeout is best effort */ }
+      }, 12_000)
+      const work = (async () => {
+        try {
+          const query = force ? '?refresh=1' : ''
+          const response = await fetch(SESSION_STATUS_PATH + query, {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { accept: 'application/json' },
+            signal: controller ? controller.signal : undefined,
+          })
+          if (!response.ok) throw new Error('http-' + response.status)
+          const data = await response.json()
+          if (!isSessionOverview(data)) throw new Error('invalid-overview')
+          overviewStore.snapshot = { data, queried: true, unreachable: false }
+        } catch (error) {
+          overviewStore.snapshot = { ...overviewStore.snapshot, queried: true, unreachable: true }
+        } finally {
+          if (abortTimer !== null) clearTimeout(abortTimer)
+          overviewStore.inFlight = null
+          emitOverview()
+        }
+      })()
+      overviewStore.inFlight = work
+      return work
+    }
+
+    function startOverviewPolling() {
+      if (overviewStore.timer !== null) return
+      void refreshSessionOverview(false)
+      overviewStore.timer = setInterval(() => {
+        if (typeof document === 'undefined' || document.visibilityState !== 'hidden') {
+          void refreshSessionOverview(false)
+        }
+      }, SESSION_POLL_MS)
+      if (typeof document !== 'undefined') {
+        overviewStore.onVisibility = () => {
+          if (document.visibilityState === 'visible') void refreshSessionOverview(false)
+        }
+        document.addEventListener('visibilitychange', overviewStore.onVisibility)
+      }
+    }
+
+    function stopOverviewPolling() {
+      if (overviewStore.listeners.size > 0) return
+      if (overviewStore.timer !== null) clearInterval(overviewStore.timer)
+      overviewStore.timer = null
+      if (overviewStore.onVisibility && typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', overviewStore.onVisibility)
+      }
+      overviewStore.onVisibility = null
+    }
+
+    /** Subscribe to one shared snapshot; many mounted rows still mean one poller. */
+    function useSessionOverviewFeed() {
+      const [snapshot, setSnapshot] = useState(overviewStore.snapshot)
+      useEffect(() => {
+        let alive = true
+        const listener = next => { if (alive) setSnapshot(next) }
+        overviewStore.listeners.add(listener)
+        startOverviewPolling()
+        return () => {
+          alive = false
+          overviewStore.listeners.delete(listener)
+          stopOverviewPolling()
+        }
+      }, [])
+      return snapshot
+    }
+
+    function compareOverviewExpensive(a, b) {
+      const aHigh = bigintOf(a.costHighNano), bHigh = bigintOf(b.costHighNano)
+      if (aHigh !== bHigh) return aHigh > bHigh ? -1 : 1
+      const aLow = bigintOf(a.costLowNano), bLow = bigintOf(b.costLowNano)
+      if (aLow !== bLow) return aLow > bLow ? -1 : 1
+      const aAt = Number.isFinite(a.lastAt) ? a.lastAt : 0
+      const bAt = Number.isFinite(b.lastAt) ? b.lastAt : 0
+      if (aAt !== bAt) return bAt - aAt
+      return String(a.id).localeCompare(String(b.id))
+    }
+
+    /** Pure view ordering. `expensive` is the default; costs never become Numbers. */
+    function sortSessionRows(rows, mode) {
+      const list = Array.isArray(rows) ? rows.slice() : []
+      if (mode === 'recent') {
+        return list.sort((a, b) => {
+          const aAt = Number.isFinite(a.lastAt) ? a.lastAt : 0
+          const bAt = Number.isFinite(b.lastAt) ? b.lastAt : 0
+          if (aAt !== bAt) return bAt - aAt
+          const aHigh = bigintOf(a.costHighNano), bHigh = bigintOf(b.costHighNano)
+          if (aHigh !== bHigh) return aHigh > bHigh ? -1 : 1
+          return String(a.id).localeCompare(String(b.id))
+        })
+      }
+      return list.sort(compareOverviewExpensive)
+    }
+
+    function summarizeSessions(rows) {
+      let low = 0n, high = 0n
+      for (const row of (Array.isArray(rows) ? rows : [])) {
+        if (!(Number(row.pricedCalls) > 0)) continue
+        low += bigintOf(row.costLowNano)
+        high += bigintOf(row.costHighNano)
+      }
+      return { low: low.toString(), high: high.toString() }
+    }
+
+    /** Geometry for the small per-turn cost chart. High bound is display-only. */
+    function trendGeometry(points, width = 132, height = 36) {
+      const usable = (Array.isArray(points) ? points : [])
+        .filter(point => point && isNanoString(point.high))
+        .slice(-SESSION_SPARK_POINTS)
+      if (usable.length === 0) return null
+      const values = usable.map(point => {
+        const value = bigintOf(point.high)
+        return value > 0n ? value : 0n
+      })
+      const max = values.reduce((largest, value) => value > largest ? value : largest, 0n)
+      const padX = 4, padTop = 5, padBottom = 4
+      const plotHeight = height - padTop - padBottom
+      const baseline = height - padBottom
+      const coords = values.map((value, index) => {
+        const x = values.length === 1
+          ? width / 2
+          : padX + (width - padX * 2) * index / (values.length - 1)
+        const ratio = max > 0n ? Number((value * 10000n) / max) / 10000 : 0
+        return [x, baseline - ratio * plotHeight]
+      })
+      const formatted = coords.map(([x, y]) => [Number(x.toFixed(2)), Number(y.toFixed(2))])
+      const line = formatted.map(([x, y], index) => (index === 0 ? 'M' : 'L') + x.toFixed(2) + ' ' + y.toFixed(2)).join(' ')
+      const last = formatted[formatted.length - 1]
+      const area = formatted.length > 1
+        ? line + ' L' + last[0].toFixed(2) + ' ' + baseline + ' L' + formatted[0][0].toFixed(2) + ' ' + baseline + ' Z'
+        : null
+      return { line, area, baseline, points: formatted, last }
+    }
+
+    function trendPointsFromTurns(turns) {
+      return (Array.isArray(turns) ? turns : [])
+        .filter(row => row && row.turn !== null && row.turn !== undefined &&
+          Number(row.pricedCalls) > 0 && (Number.isFinite(row.lastAt) || Number.isFinite(row.firstAt)))
+        .slice(0, SESSION_SPARK_POINTS)
+        .reverse()
+        .map(row => ({
+          at: Number.isFinite(row.lastAt) ? row.lastAt : row.firstAt,
+          low: String(row.costLowNano || '0'),
+          high: String(row.costHighNano || '0'),
+        }))
+    }
+
+    function sessionDisplayName(row, catalog, t) {
+      const id = String(row.id)
+      const summary = catalog && catalog.byId ? catalog.byId[id] : null
+      const title = summary && (summary.displayTitle || summary.title)
+      if (typeof title === 'string' && title.trim()) return title.trim()
+      const short = id.length > 18 ? '…' + id.slice(-8) : id
+      return t('overview.untitled', { short })
+    }
+
+    function sessionCostText(row, t) {
+      if (Number(row.pricedCalls) > 0) {
+        return bigintOf(row.costLowNano) === bigintOf(row.costHighNano)
+          ? money(row.costLowNano)
+          : rangeMoney(row.costLowNano, row.costHighNano)
+      }
+      if (Number(row.unpricedCalls) > 0) return t('common.unpriced')
+      return t('session.noReceipt')
+    }
+
+    /* ------------------------------------------------------------------ */
     /* Style: quiet statement-like ledger inside native DSH chrome. */
     /* ------------------------------------------------------------------ */
 
     const CSS = `
 .yp-dock,.yp-stamp,.yp-deck{
+  --yp-fs:12.5px;
   --yp-ink:#1a2a29;
   --yp-soft:#485957;
   --yp-muted:#667572;
@@ -644,7 +1008,7 @@ window.__ModuleLoader__.load({
 .yp-pill{
   position:relative;display:inline-flex;align-items:center;gap:5px;height:26px;max-width:100%;
   margin:0;padding:0 5px;border-radius:8px;border:1px solid transparent;
-  background:transparent;color:var(--yp-muted);font:inherit;font-size:11.5px;line-height:1;
+  background:transparent;color:var(--yp-muted);font:inherit;font-size:calc(var(--yp-fs) * .92);line-height:1;
   cursor:pointer;white-space:nowrap;box-shadow:none;
   transition:border-color .16s ease,background-color .16s ease,color .16s ease;
   -webkit-tap-highlight-color:transparent;
@@ -654,12 +1018,12 @@ window.__ModuleLoader__.load({
 .yp-pill:focus-visible,.yp-close:focus-visible,.yp-turn-head:focus-visible,.yp-showall:focus-visible,.yp-deck summary:focus-visible,.yp-deck a:focus-visible,.yp-sync-refresh:focus-visible{outline:2px solid var(--yp-aqua);outline-offset:2px}
 .yp-orb{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:0;color:var(--yp-muted);background:transparent;flex:none}
 .yp-mark{display:block;width:13px;height:13px}
-.yp-kicker{font-family:var(--yp-sans);font-weight:500;font-size:11px;letter-spacing:.02em;color:var(--yp-muted)}
+.yp-kicker{font-family:var(--yp-sans);font-weight:500;font-size:calc(var(--yp-fs) * .88);letter-spacing:.02em;color:var(--yp-muted)}
 .yp-rule{display:inline-block;width:1px;height:10px;background:var(--yp-hair);flex:none}
-.yp-total{font-family:var(--yp-mono);font-weight:500;font-size:11.5px;letter-spacing:-.015em;color:var(--yp-soft)}
+.yp-total{font-family:var(--yp-mono);font-weight:500;font-size:calc(var(--yp-fs) * .92);letter-spacing:-.015em;color:var(--yp-soft)}
 .yp-pill[aria-expanded="true"] .yp-total{color:var(--yp-ink)}
-.yp-dock-turn{font-size:10.5px;color:var(--yp-muted);font-family:var(--yp-mono)}
-.yp-dock-tier{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--yp-muted);padding:0;border-radius:0;background:transparent;border:0}
+.yp-dock-turn{font-size:calc(var(--yp-fs) * .84);color:var(--yp-muted);font-family:var(--yp-mono)}
+.yp-dock-tier{display:inline-flex;align-items:center;gap:4px;font-size:calc(var(--yp-fs) * .8);color:var(--yp-muted);padding:0;border-radius:0;background:transparent;border:0}
 .yp-dock-tier>i{width:4px;height:4px;border-radius:50%;background:var(--yp-faint);display:block;box-shadow:none}
 .yp-dock-tier[data-tier="peak"]{color:var(--yp-muted);background:transparent}
 .yp-dock-tier[data-tier="peak"]>i{background:var(--yp-gold);box-shadow:none}
@@ -673,15 +1037,16 @@ window.__ModuleLoader__.load({
 .yp-wave-area{fill:var(--yp-gold);opacity:.12}
 .yp-wave-line{fill:none;stroke:var(--yp-gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .yp-wave-dot{fill:var(--yp-aqua);stroke:var(--yp-surface);stroke-width:1.3}
-.yp-gap-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;color:var(--yp-warn);background:transparent;border:0;border-radius:0;padding:0 1px 0 0}
+.yp-gap-badge{display:inline-flex;align-items:center;gap:4px;font-size:calc(var(--yp-fs) * .8);font-weight:500;color:var(--yp-warn);background:transparent;border:0;border-radius:0;padding:0 1px 0 0}
 .yp-gap-glyph{display:inline-block;width:6px;height:6px;border:1px solid var(--yp-warn);border-radius:50%;position:relative}
 .yp-gap-glyph::after{content:"";position:absolute;left:1.4px;top:-3px;width:1px;height:3px;background:var(--yp-warn)}
-.yp-unpriced-extra{color:var(--yp-muted);font-size:10px}
+.yp-unpriced-extra{color:var(--yp-muted);font-size:calc(var(--yp-fs) * .8)}
 .yp-chev{width:11px;height:11px;flex:none;color:var(--yp-faint);opacity:.7;transition:transform .18s ease,color .18s ease}
 .yp-pill:hover .yp-chev{color:var(--yp-muted);opacity:1}
 .yp-pill[aria-expanded="true"] .yp-chev{transform:rotate(180deg);color:var(--yp-muted);opacity:1}
 
 .yp-deck{
+  --yp-fs:12.5px;
   --yp-ink:#1b2322;
   --yp-soft:#3f4a47;
   --yp-muted:#5f6b67;
@@ -709,7 +1074,7 @@ window.__ModuleLoader__.load({
   position:fixed;inset:auto;margin:0;padding:0;border:1px solid var(--yp-line);border-radius:16px;
   width:min(620px,calc(100vw - 16px));max-height:min(760px,calc(100vh - 16px));overflow-y:auto;overflow-x:hidden;
   background:var(--yp-surface);
-  color:var(--yp-ink);font-family:var(--yp-sans);font-size:12.5px;line-height:1.5;text-align:left;
+  color:var(--yp-ink);font-family:var(--yp-sans);font-size:var(--yp-fs,12.5px);line-height:1.5;text-align:left;
   box-shadow:var(--yp-elev);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--yp-line) transparent;
   -webkit-font-smoothing:antialiased;
 }
@@ -749,18 +1114,18 @@ window.__ModuleLoader__.load({
 .yp-brand-seal{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border:0;border-radius:0;color:var(--yp-muted);background:transparent;box-shadow:none;flex:none}
 .yp-brand-seal .yp-mark{width:14px;height:14px}
 .yp-brand-text{display:flex;align-items:baseline;min-width:0}
-.yp-brand-name{display:flex;align-items:baseline;gap:6px;font-family:var(--yp-sans);font-size:12.5px;font-weight:600;letter-spacing:.03em;line-height:1.2;color:var(--yp-soft)}
-.yp-brand-latin{font-family:var(--yp-mono);font-size:8px;font-weight:400;letter-spacing:.12em;color:var(--yp-faint)}
+.yp-brand-name{display:flex;align-items:baseline;gap:6px;font-family:var(--yp-sans);font-size:var(--yp-fs);font-weight:600;letter-spacing:.03em;line-height:1.2;color:var(--yp-soft)}
+.yp-brand-latin{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .64);font-weight:400;letter-spacing:.12em;color:var(--yp-faint)}
 .yp-head-tools{display:flex;align-items:center;gap:8px;flex:none}
-.yp-live{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--yp-muted);white-space:nowrap}
+.yp-live{display:inline-flex;align-items:center;gap:5px;font-size:calc(var(--yp-fs) * .8);color:var(--yp-muted);white-space:nowrap}
 .yp-live>i{width:4px;height:4px;border-radius:50%;background:var(--yp-faint);display:block}
 .yp-close{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;margin:0;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--yp-faint);cursor:pointer;transition:background-color .15s ease,color .15s ease}
 .yp-close:hover{background:var(--yp-row-hover);border-color:transparent;color:var(--yp-ink);transform:none}
 .yp-close svg{width:12px;height:12px;display:block}
-.yp-hero{padding:15px 18px 15px}
-.yp-eyebrow{margin:0 0 4px;font-size:10px;font-weight:500;letter-spacing:0;color:var(--yp-muted);text-transform:none}
-.yp-hero-money{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;min-height:44px;font-family:var(--yp-mono);font-size:clamp(30px,5.6vw,36px);font-weight:500;letter-spacing:-.035em;line-height:1.22;color:var(--yp-ink);margin:0 0 8px}
-.yp-hero-money.yp-hero-placeholder{font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--yp-muted);min-height:44px;align-items:center;padding:0}
+.yp-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 18px;padding:15px 18px 15px}
+.yp-eyebrow{margin:0 0 4px;font-size:calc(var(--yp-fs) * .8);font-weight:500;letter-spacing:0;color:var(--yp-muted);text-transform:none}
+.yp-hero-money{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;min-height:44px;font-family:var(--yp-mono);font-size:clamp(calc(var(--yp-fs) * 2.4),5.6vw,calc(var(--yp-fs) * 2.88));font-weight:500;letter-spacing:-.035em;line-height:1.22;color:var(--yp-ink);margin:0 0 8px}
+.yp-hero-money.yp-hero-placeholder{font-size:calc(var(--yp-fs) * 1.76);font-weight:500;letter-spacing:-.01em;color:var(--yp-muted);min-height:44px;align-items:center;padding:0}
 .yp-hero-approx{font-family:var(--yp-sans);font-size:.55em;font-weight:400;letter-spacing:0;color:var(--yp-muted);margin-right:2px}
 .yp-hero-dash{font-size:.6em;font-weight:400;color:var(--yp-faint);padding:0 2px;letter-spacing:-.02em}
 .yp-exact{display:inline-flex;align-items:baseline;white-space:nowrap}
@@ -768,8 +1133,8 @@ window.__ModuleLoader__.load({
 .yp-exact .yp-whole{letter-spacing:-.035em}
 .yp-exact .yp-dot{opacity:.55}
 .yp-exact .yp-frac-main{opacity:.86}
-.yp-hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0;color:var(--yp-muted);font-size:10.5px}
-.yp-chip{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;line-height:1.55;color:var(--yp-muted);background:transparent;border:0;border-radius:0;padding:0;white-space:nowrap}
+.yp-hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0;color:var(--yp-muted);font-size:calc(var(--yp-fs) * .84)}
+.yp-chip{display:inline-flex;align-items:center;gap:3px;font-size:calc(var(--yp-fs) * .84);line-height:1.55;color:var(--yp-muted);background:transparent;border:0;border-radius:0;padding:0;white-space:nowrap}
 .yp-chip + .yp-chip::before{content:"·";margin:0 6px;color:var(--yp-faint)}
 .yp-chip strong{font-family:var(--yp-mono);font-weight:500;color:var(--yp-soft)}
 .yp-chip svg{width:11px;height:11px;flex:none}
@@ -778,7 +1143,7 @@ window.__ModuleLoader__.load({
 .yp-rail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:0;padding:0 18px;border-top:1px solid var(--yp-hair);border-bottom:1px solid var(--yp-hair)}
 .yp-card{position:relative;min-width:0;border:0;background:transparent;border-radius:0;padding:13px 0;box-shadow:none}
 .yp-card + .yp-card{border-left:1px solid var(--yp-hair);padding-left:16px;margin-left:16px}
-.yp-card-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;font-size:10px;font-weight:500;letter-spacing:0;color:var(--yp-muted);text-transform:none}
+.yp-card-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;font-size:calc(var(--yp-fs) * .8);font-weight:500;letter-spacing:0;color:var(--yp-muted);text-transform:none}
 .yp-spectrum{display:flex;height:4px;border-radius:999px;overflow:hidden;background:var(--yp-hair);margin:1px 0 11px;gap:0}
 .yp-seg{display:block;height:100%;min-width:0}
 .yp-seg[data-part="cache"]{background:var(--yp-seg-cache)}
@@ -792,14 +1157,14 @@ window.__ModuleLoader__.load({
 .yp-legend-dot[data-part="input"]{background:var(--yp-seg-input)}
 .yp-legend-dot[data-part="output"]{background:var(--yp-seg-output)}
 .yp-legend-dot[data-part="write"]{background:transparent;border:1px solid var(--yp-faint)}
-.yp-legend-name{font-size:10.5px;line-height:1.4;color:var(--yp-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.yp-legend-tokens{font-family:var(--yp-mono);font-size:9.5px;color:var(--yp-faint);line-height:1.4;white-space:nowrap}
-.yp-legend-cost{font-family:var(--yp-mono);font-size:10.5px;font-weight:500;color:var(--yp-ink);text-align:right;white-space:nowrap;line-height:1.4}
-.yp-legend-cost.yp-unpriced{color:var(--yp-warn);font-family:var(--yp-sans);font-size:10px}
-.yp-card-note{font-size:9.5px;line-height:1.55;color:var(--yp-faint);margin:10px 0 0}
+.yp-legend-name{font-size:calc(var(--yp-fs) * .84);line-height:1.4;color:var(--yp-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yp-legend-tokens{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .76);color:var(--yp-faint);line-height:1.4;white-space:nowrap}
+.yp-legend-cost{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .84);font-weight:500;color:var(--yp-ink);text-align:right;white-space:nowrap;line-height:1.4}
+.yp-legend-cost.yp-unpriced{color:var(--yp-warn);font-family:var(--yp-sans);font-size:calc(var(--yp-fs) * .8)}
+.yp-card-note{font-size:calc(var(--yp-fs) * .76);line-height:1.55;color:var(--yp-faint);margin:10px 0 0}
 .yp-tariff-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:8px}
-.yp-tariff-model{font-family:var(--yp-sans);font-size:13px;font-weight:600;letter-spacing:0;color:var(--yp-ink);line-height:1.35;min-width:0;overflow-wrap:anywhere}
-.yp-badge{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;line-height:1.35;font-weight:400;letter-spacing:0;border-radius:0;padding:0;white-space:nowrap;flex:none;color:var(--yp-muted);background:transparent;border:0}
+.yp-tariff-model{font-family:var(--yp-sans);font-size:calc(var(--yp-fs) * 1.04);font-weight:600;letter-spacing:0;color:var(--yp-ink);line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.yp-badge{display:inline-flex;align-items:center;gap:4px;font-size:calc(var(--yp-fs) * .76);line-height:1.35;font-weight:400;letter-spacing:0;border-radius:0;padding:0;white-space:nowrap;flex:none;color:var(--yp-muted);background:transparent;border:0}
 .yp-badge::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--yp-faint);flex:none}
 .yp-badge[data-tier="peak"]{color:var(--yp-muted);background:transparent;border-color:transparent}
 .yp-badge[data-tier="peak"]::before{background:var(--yp-muted)}
@@ -813,59 +1178,59 @@ window.__ModuleLoader__.load({
 .yp-rate:nth-child(1),.yp-rate:nth-child(3){padding-left:8px;background:transparent}
 .yp-rate:nth-child(1){padding-left:0}
 .yp-rate + .yp-rate{border-left:1px solid var(--yp-hair)}
-.yp-rate-label{font-size:9px;color:var(--yp-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.yp-rate-value{font-family:var(--yp-mono);font-size:12px;font-weight:500;letter-spacing:-.025em;color:var(--yp-ink);line-height:1.45;white-space:nowrap}
-.yp-rate-value.yp-rate-value-range{font-size:9.5px;letter-spacing:-.015em;line-height:1.8;white-space:normal;overflow-wrap:anywhere}
-.yp-rate-unit{font-size:8.5px;color:var(--yp-faint);line-height:1.4;white-space:nowrap}
-.yp-tariff-rule{font-size:9.5px;line-height:1.6;color:var(--yp-muted);margin:0}
+.yp-rate-label{font-size:calc(var(--yp-fs) * .72);color:var(--yp-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yp-rate-value{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .96);font-weight:500;letter-spacing:-.025em;color:var(--yp-ink);line-height:1.45;white-space:nowrap}
+.yp-rate-value.yp-rate-value-range{font-size:calc(var(--yp-fs) * .76);letter-spacing:-.015em;line-height:1.8;white-space:normal;overflow-wrap:anywhere}
+.yp-rate-unit{font-size:calc(var(--yp-fs) * .68);color:var(--yp-faint);line-height:1.4;white-space:nowrap}
+.yp-tariff-rule{font-size:calc(var(--yp-fs) * .76);line-height:1.6;color:var(--yp-muted);margin:0}
 .yp-tariff-rule + .yp-tariff-rule{margin-top:1px;color:var(--yp-faint)}
-.yp-tariff-issue{font-size:10px;line-height:1.55;color:var(--yp-warn);margin:8px 0 0}
-.yp-tariff-source{display:inline-flex;font-size:9.5px;color:var(--yp-soft);text-decoration:none;border-bottom:1px solid var(--yp-hair);line-height:1.45}
+.yp-tariff-issue{font-size:calc(var(--yp-fs) * .8);line-height:1.55;color:var(--yp-warn);margin:8px 0 0}
+.yp-tariff-source{display:inline-flex;font-size:calc(var(--yp-fs) * .76);color:var(--yp-soft);text-decoration:none;border-bottom:1px solid var(--yp-hair);line-height:1.45}
 .yp-tariff-source:hover{color:var(--yp-ink);border-color:var(--yp-muted)}
 .yp-tariff-links{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin-top:7px}
-.yp-sync{display:inline-flex;align-items:center;gap:4px;min-width:0;font-size:9.5px;line-height:1.45;color:var(--yp-muted)}
+.yp-sync{display:inline-flex;align-items:center;gap:4px;min-width:0;font-size:calc(var(--yp-fs) * .76);line-height:1.45;color:var(--yp-muted)}
 .yp-sync>i{display:block;width:4px;height:4px;border-radius:50%;background:var(--yp-faint);flex:none}
 .yp-sync[data-sync="live"]{color:var(--yp-muted)}
 .yp-sync[data-sync="live"]>i{background:var(--yp-ok)}
 .yp-sync[data-sync="error"],.yp-sync[data-sync="unreachable"]{color:var(--yp-warn)}
 .yp-sync[data-sync="error"]>i,.yp-sync[data-sync="unreachable"]>i{background:var(--yp-warn)}
 .yp-sync[data-sync="checking"]>i{background:var(--yp-soft)}
-.yp-sync-refresh{margin:0 0 0 auto;padding:0;border:0;background:transparent;color:var(--yp-muted);font:inherit;font-family:var(--yp-sans);font-size:9.5px;line-height:1.45;cursor:pointer;text-decoration:underline;text-decoration-color:var(--yp-line);text-underline-offset:2px;white-space:nowrap}
+.yp-sync-refresh{margin:0 0 0 auto;padding:0;border:0;background:transparent;color:var(--yp-muted);font:inherit;font-family:var(--yp-sans);font-size:calc(var(--yp-fs) * .76);line-height:1.45;cursor:pointer;text-decoration:underline;text-decoration-color:var(--yp-line);text-underline-offset:2px;white-space:nowrap}
 .yp-sync-refresh:hover:not(:disabled){color:var(--yp-ink);text-decoration-color:var(--yp-soft)}
 .yp-sync-refresh:disabled{opacity:.48;cursor:default}
-.yp-tariff-empty{font-size:11px;line-height:1.55;color:var(--yp-muted);margin:4px 0 0}
+.yp-tariff-empty{font-size:calc(var(--yp-fs) * .88);line-height:1.55;color:var(--yp-muted);margin:4px 0 0}
 .yp-notices{display:flex;flex-direction:column;gap:8px;padding:11px 18px 0}
-.yp-okline{display:flex;align-items:flex-start;gap:6px;font-size:10.5px;line-height:1.55;color:var(--yp-muted)}
+.yp-okline{display:flex;align-items:flex-start;gap:6px;font-size:calc(var(--yp-fs) * .84);line-height:1.55;color:var(--yp-muted)}
 .yp-okline svg{width:12px;height:12px;flex:none;margin-top:2px;color:var(--yp-faint)}
 .yp-gapcard{display:flex;align-items:flex-start;gap:8px;padding:0;border:0;border-radius:0;background:transparent}
-.yp-gap-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid rgba(var(--yp-warn-rgb),.55);color:var(--yp-warn);font-family:var(--yp-mono);font-size:10px;font-weight:600;flex:none;margin-top:2px}
+.yp-gap-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid rgba(var(--yp-warn-rgb),.55);color:var(--yp-warn);font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .8);font-weight:600;flex:none;margin-top:2px}
 .yp-gap-body{min-width:0;flex:1}
-.yp-gap-title{font-size:11px;font-weight:600;line-height:1.5;color:var(--yp-warn);margin:0}
-.yp-gap-desc{font-size:10px;line-height:1.6;color:var(--yp-muted);margin:1px 0 0}
+.yp-gap-title{font-size:calc(var(--yp-fs) * .88);font-weight:600;line-height:1.5;color:var(--yp-warn);margin:0}
+.yp-gap-desc{font-size:calc(var(--yp-fs) * .8);line-height:1.6;color:var(--yp-muted);margin:1px 0 0}
 .yp-gap-tags{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:4px}
-.yp-gap-tag{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;line-height:1.5;color:var(--yp-muted);background:transparent;border:0;border-radius:0;padding:0;cursor:help}
+.yp-gap-tag{display:inline-flex;align-items:center;gap:3px;font-size:calc(var(--yp-fs) * .76);line-height:1.5;color:var(--yp-muted);background:transparent;border:0;border-radius:0;padding:0;cursor:help}
 .yp-gap-tag b{font-family:var(--yp-mono);font-weight:500;color:var(--yp-warn)}
-.yp-notice{padding:0 0 0 9px;border:0;border-left:1px solid rgba(var(--yp-warn-rgb),.45);border-radius:0;background:transparent;font-size:10px;line-height:1.6;color:var(--yp-muted)}
-.yp-notice b{display:block;color:var(--yp-warn);font-size:10.5px;font-weight:500;margin-bottom:1px}
+.yp-notice{padding:0 0 0 9px;border:0;border-left:1px solid rgba(var(--yp-warn-rgb),.45);border-radius:0;background:transparent;font-size:calc(var(--yp-fs) * .8);line-height:1.6;color:var(--yp-muted)}
+.yp-notice b{display:block;color:var(--yp-warn);font-size:calc(var(--yp-fs) * .84);font-weight:500;margin-bottom:1px}
 .yp-ledger{padding:15px 18px 0}
 .yp-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 5px}
-.yp-section-title{font-family:var(--yp-sans);font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--yp-soft);line-height:1.4}
-.yp-section-note{font-size:9.5px;color:var(--yp-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yp-section-title{font-family:var(--yp-sans);font-size:var(--yp-fs);font-weight:600;letter-spacing:0;color:var(--yp-soft);line-height:1.4}
+.yp-section-note{font-size:calc(var(--yp-fs) * .76);color:var(--yp-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yp-turns{border-top:1px solid var(--yp-hair)}
 .yp-turn{border-bottom:1px solid var(--yp-hair)}
 .yp-turn-head{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:9px 2px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;line-height:1.4;transition:background-color .15s ease}
 .yp-turn-head:hover{background:var(--yp-row-hover)}
-.yp-turn-no{display:inline-flex;align-items:center;justify-content:flex-start;min-width:21px;height:auto;padding:0;border:0;border-radius:0;flex:none;background:transparent;color:var(--yp-faint);font-family:var(--yp-mono);font-size:9.5px;font-weight:400;letter-spacing:.03em}
+.yp-turn-no{display:inline-flex;align-items:center;justify-content:flex-start;min-width:21px;height:auto;padding:0;border:0;border-radius:0;flex:none;background:transparent;color:var(--yp-faint);font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .76);font-weight:400;letter-spacing:.03em}
 .yp-turn-main{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .yp-turn-line{display:flex;align-items:center;gap:6px;min-width:0}
-.yp-turn-title{font-size:11.5px;font-weight:500;color:var(--yp-ink);white-space:nowrap}
-.yp-turn-time{font-family:var(--yp-mono);font-size:9.5px;font-weight:400;color:var(--yp-faint);white-space:nowrap}
+.yp-turn-title{font-size:calc(var(--yp-fs) * .92);font-weight:500;color:var(--yp-ink);white-space:nowrap}
+.yp-turn-time{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .76);font-weight:400;color:var(--yp-faint);white-space:nowrap}
 .yp-turn-bar{display:block;width:100%;max-width:150px;height:2px;border-radius:999px;background:var(--yp-hair);overflow:hidden}
 .yp-turn-bar>i{display:block;height:100%;border-radius:inherit;background:var(--yp-faint);opacity:.65;min-width:0}
-.yp-turn-sub{font-size:9.5px;color:var(--yp-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.yp-turn-sub{font-size:calc(var(--yp-fs) * .76);color:var(--yp-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .yp-turn-amount{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none;max-width:44%}
-.yp-turn-cost{font-family:var(--yp-mono);font-size:10.5px;font-weight:500;color:var(--yp-ink);white-space:nowrap;letter-spacing:-.015em}
-.yp-turn-cost.yp-unpriced{font-family:var(--yp-sans);font-weight:500;color:var(--yp-warn);font-size:10px}
+.yp-turn-cost{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .84);font-weight:500;color:var(--yp-ink);white-space:nowrap;letter-spacing:-.015em}
+.yp-turn-cost.yp-unpriced{font-family:var(--yp-sans);font-weight:500;color:var(--yp-warn);font-size:calc(var(--yp-fs) * .8)}
 .yp-turn-caret{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;color:var(--yp-faint);flex:none}
 .yp-turn-caret svg{width:10px;height:10px;transition:transform .18s ease}
 .yp-turn-head[aria-expanded="true"] .yp-turn-caret svg{transform:rotate(180deg);color:var(--yp-muted)}
@@ -877,38 +1242,38 @@ window.__ModuleLoader__.load({
 .yp-call-pip[data-tier="unpriced"]{background:var(--yp-warn)}
 .yp-call-body{flex:1;min-width:0}
 .yp-call-headline{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;min-width:0}
-.yp-call-model{font-size:10.5px;font-weight:500;color:var(--yp-soft);overflow-wrap:anywhere;line-height:1.45}
-.yp-call-kind{font-size:9px;color:var(--yp-faint);background:transparent;border:0;padding:0;border-radius:0;line-height:1.35;white-space:nowrap}
-.yp-call-time{font-family:var(--yp-mono);font-size:9px;color:var(--yp-faint);white-space:nowrap}
-.yp-call-provider{font-family:var(--yp-mono);font-size:8.5px;color:var(--yp-warn);white-space:nowrap}
-.yp-call-detail{font-family:var(--yp-mono);font-size:9px;line-height:1.5;color:var(--yp-faint);margin-top:1px;overflow-wrap:anywhere}
-.yp-call-cost{font-family:var(--yp-mono);font-size:10px;font-weight:500;color:var(--yp-soft);white-space:nowrap;flex:none;padding-top:2px;text-align:right}
-.yp-call-cost.yp-unpriced{font-family:var(--yp-sans);font-weight:500;font-size:9.5px;color:var(--yp-warn);cursor:help}
-.yp-turn-more{font-size:9.5px;line-height:1.55;color:var(--yp-faint);padding:1px 0 6px}
+.yp-call-model{font-size:calc(var(--yp-fs) * .84);font-weight:500;color:var(--yp-soft);overflow-wrap:anywhere;line-height:1.45}
+.yp-call-kind{font-size:calc(var(--yp-fs) * .72);color:var(--yp-faint);background:transparent;border:0;padding:0;border-radius:0;line-height:1.35;white-space:nowrap}
+.yp-call-time{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .72);color:var(--yp-faint);white-space:nowrap}
+.yp-call-provider{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .68);color:var(--yp-warn);white-space:nowrap}
+.yp-call-detail{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .72);line-height:1.5;color:var(--yp-faint);margin-top:1px;overflow-wrap:anywhere}
+.yp-call-cost{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .8);font-weight:500;color:var(--yp-soft);white-space:nowrap;flex:none;padding-top:2px;text-align:right}
+.yp-call-cost.yp-unpriced{font-family:var(--yp-sans);font-weight:500;font-size:calc(var(--yp-fs) * .76);color:var(--yp-warn);cursor:help}
+.yp-turn-more{font-size:calc(var(--yp-fs) * .76);line-height:1.55;color:var(--yp-faint);padding:1px 0 6px}
 .yp-empty{padding:15px 4px 17px;text-align:center;border-top:1px solid var(--yp-hair)}
-.yp-empty-title{font-family:var(--yp-sans);font-size:11.5px;font-weight:500;color:var(--yp-soft);margin:0 0 2px}
-.yp-empty-hint{font-size:10px;color:var(--yp-faint);margin:0}
-.yp-showall{display:flex;align-items:center;justify-content:center;gap:5px;width:auto;margin:8px auto 0;padding:3px 0;border:0;border-radius:4px;background:transparent;color:var(--yp-muted);font:inherit;font-size:10px;cursor:pointer;transition:color .15s ease}
+.yp-empty-title{font-family:var(--yp-sans);font-size:calc(var(--yp-fs) * .92);font-weight:500;color:var(--yp-soft);margin:0 0 2px}
+.yp-empty-hint{font-size:calc(var(--yp-fs) * .8);color:var(--yp-faint);margin:0}
+.yp-showall{display:flex;align-items:center;justify-content:center;gap:5px;width:auto;margin:8px auto 0;padding:3px 0;border:0;border-radius:4px;background:transparent;color:var(--yp-muted);font:inherit;font-size:calc(var(--yp-fs) * .8);cursor:pointer;transition:color .15s ease}
 .yp-showall:hover{background:transparent;color:var(--yp-ink);text-decoration:underline;text-underline-offset:3px}
-.yp-detail-note{font-size:9px;line-height:1.55;color:var(--yp-faint);margin:0;padding:7px 0 0}
+.yp-detail-note{font-size:calc(var(--yp-fs) * .72);line-height:1.55;color:var(--yp-faint);margin:0;padding:7px 0 0}
 .yp-method{margin:10px 18px 0;border-top:1px solid var(--yp-hair);padding-top:1px}
-.yp-method>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;padding:9px 0;font-size:10.5px;color:var(--yp-muted);line-height:1.5;border-radius:4px}
+.yp-method>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;padding:9px 0;font-size:calc(var(--yp-fs) * .84);color:var(--yp-muted);line-height:1.5;border-radius:4px}
 .yp-method>summary::-webkit-details-marker{display:none}
-.yp-method>summary::after{content:"+";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;border:0;color:var(--yp-faint);font-family:var(--yp-mono);font-size:12px;line-height:1;flex:none}
+.yp-method>summary::after{content:"+";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;border:0;color:var(--yp-faint);font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .96);line-height:1;flex:none}
 .yp-method[open]>summary::after{content:"−";color:var(--yp-muted);border:0}
-.yp-method-body{padding:1px 0 9px;font-size:10px;line-height:1.7;color:var(--yp-muted)}
+.yp-method-body{padding:1px 0 9px;font-size:calc(var(--yp-fs) * .8);line-height:1.7;color:var(--yp-muted)}
 .yp-method-body ul{margin:0 0 10px;padding-left:16px}
 .yp-method-body li{margin:0 0 4px}
 .yp-method-body li::marker{color:var(--yp-faint)}
 .yp-method-price{margin:2px 0 10px;border:1px solid var(--yp-hair);border-radius:8px;overflow:hidden;background:var(--yp-card)}
-.yp-method-price>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;padding:7px 9px;font-size:10px;font-weight:500;color:var(--yp-soft)}
+.yp-method-price>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;padding:7px 9px;font-size:calc(var(--yp-fs) * .8);font-weight:500;color:var(--yp-soft)}
 .yp-method-price>summary::-webkit-details-marker{display:none}
-.yp-method-price>summary::after{content:"↗";font-family:var(--yp-mono);color:var(--yp-muted);font-size:11px}
+.yp-method-price>summary::after{content:"↗";font-family:var(--yp-mono);color:var(--yp-muted);font-size:calc(var(--yp-fs) * .88)}
 .yp-method-price[open]>summary::after{content:"↘"}
 .yp-table-wrap{overflow-x:auto;border-top:1px solid var(--yp-hair)}
-.yp-table{border-collapse:collapse;width:100%;min-width:495px;font-family:var(--yp-mono);font-size:9.5px;line-height:1.5;color:var(--yp-soft)}
+.yp-table{border-collapse:collapse;width:100%;min-width:495px;font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .76);line-height:1.5;color:var(--yp-soft)}
 .yp-table th,.yp-table td{padding:5px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--yp-hair)}
-.yp-table thead th{font-family:var(--yp-sans);font-size:9px;font-weight:500;color:var(--yp-faint);background:transparent}
+.yp-table thead th{font-family:var(--yp-sans);font-size:calc(var(--yp-fs) * .72);font-weight:500;color:var(--yp-faint);background:transparent}
 .yp-table th:first-child,.yp-table td:first-child{text-align:left;font-family:var(--yp-sans);position:sticky;left:0;background:var(--yp-surface);z-index:1}
 .yp-table thead th:first-child{background:var(--yp-surface)}
 .yp-table tr:last-child td{border-bottom:0}
@@ -916,14 +1281,82 @@ window.__ModuleLoader__.load({
 .yp-method-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 .yp-method-links a{color:var(--yp-soft);text-decoration:none;border-bottom:1px solid var(--yp-hair);line-height:1.5}
 .yp-method-links a:hover{color:var(--yp-ink);border-color:var(--yp-faint)}
-.yp-method-links span{font-family:var(--yp-mono);font-size:9px;color:var(--yp-faint)}
-.yp-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:7px 18px 13px;font-size:9px;line-height:1.6;letter-spacing:0;color:var(--yp-faint)}
+.yp-method-links span{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .72);color:var(--yp-faint)}
+.yp-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:7px 18px 13px;font-size:calc(var(--yp-fs) * .72);line-height:1.6;letter-spacing:0;color:var(--yp-faint)}
 .yp-foot>span:first-child{display:inline-flex;align-items:center;gap:5px}
 .yp-foot .yp-mark{width:10px;height:10px;color:var(--yp-faint)}
 .yp-foot>span:last-child{font-family:var(--yp-mono);letter-spacing:0}
 .yp-deck a{transition:color .15s ease}
 .yp-deck button:disabled{opacity:.5;cursor:default}
 .yp-deck :is(button,summary,a):focus-visible{outline-color:var(--yp-focus)}
+
+/* Quiet in-ledger navigation, overview and type-size controls. */
+.yp-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 18px 0}
+.yp-tabs{display:flex;align-items:center;gap:12px;min-width:0}
+.yp-tab{margin:0;padding:4px 0 6px;border:0;border-bottom:1px solid transparent;border-radius:0;background:transparent;color:var(--yp-muted);font-family:var(--yp-sans);font-size:calc(var(--yp-fs) * .8);line-height:1.45;cursor:pointer;white-space:nowrap}
+.yp-tab:hover{color:var(--yp-soft)}
+.yp-tab[aria-selected="true"]{color:var(--yp-ink);border-bottom-color:var(--yp-soft)}
+.yp-tab:focus-visible,.yp-sortbtn:focus-visible,.yp-ov-refresh:focus-visible,.yp-font-slider:focus-visible{outline:2px solid var(--yp-focus);outline-offset:2px}
+.yp-font{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:var(--yp-faint);font-size:calc(var(--yp-fs) * .72);line-height:1.4;white-space:nowrap;cursor:pointer}
+.yp-font-label{letter-spacing:.02em}
+.yp-font-slider{appearance:none;-webkit-appearance:none;width:66px;height:18px;margin:0;padding:0;background:transparent;accent-color:var(--yp-soft);cursor:pointer}
+.yp-font-slider::-webkit-slider-runnable-track{height:2px;border-radius:99px;background:var(--yp-line)}
+.yp-font-slider::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;margin-top:-3.5px;border-radius:50%;background:var(--yp-soft);border:1px solid var(--yp-surface);box-shadow:0 0 0 1px var(--yp-line)}
+.yp-font-slider::-moz-range-track{height:2px;border-radius:99px;background:var(--yp-line)}
+.yp-font-slider::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:var(--yp-soft);border:1px solid var(--yp-surface)}
+.yp-font-value{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .68);color:var(--yp-muted);min-width:40px;text-align:right;font-variant-numeric:tabular-nums}
+.yp-hero-copy{min-width:0;flex:1 1 auto}
+.yp-trend{flex:0 1 144px;min-width:108px;max-width:160px;color:var(--yp-soft);padding-bottom:1px}
+.yp-trend-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:calc(var(--yp-fs) * .7);line-height:1.4;color:var(--yp-faint);white-space:nowrap}
+.yp-trend-count{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .64);color:var(--yp-faint);overflow:hidden;text-overflow:ellipsis}
+.yp-trend-svg{display:block;width:100%;height:34px;overflow:visible;margin-top:3px;color:var(--yp-soft)}
+.yp-trend-base{stroke:var(--yp-hair);stroke-width:1;vector-effect:non-scaling-stroke}
+.yp-trend-area{fill:currentColor;opacity:.065}
+.yp-trend-line{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.86}
+.yp-trend-dot{fill:var(--yp-surface);stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke}
+.yp-trend-dot-last{fill:currentColor;stroke:var(--yp-surface);stroke-width:1.2}
+.yp-overview{padding:14px 18px 0}
+.yp-ov-top{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.yp-ov-heading{min-width:0}
+.yp-ov-heading .yp-eyebrow{margin-bottom:0}
+.yp-ov-summary{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;margin-top:2px;color:var(--yp-muted);font-size:calc(var(--yp-fs) * .8);line-height:1.5}
+.yp-ov-sum{font-family:var(--yp-mono);color:var(--yp-ink);font-weight:500;font-size:calc(var(--yp-fs) * .96);letter-spacing:-.02em}
+.yp-ov-sort{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.yp-ov-sortlabel{font-size:calc(var(--yp-fs) * .72);color:var(--yp-faint);margin-right:1px}
+.yp-sortbtn{margin:0;padding:3px 8px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--yp-muted);font-family:var(--yp-sans);font-size:calc(var(--yp-fs) * .76);line-height:1.4;cursor:pointer;white-space:nowrap}
+.yp-sortbtn:hover{color:var(--yp-ink);border-color:var(--yp-hair)}
+.yp-sortbtn[aria-pressed="true"]{color:var(--yp-ink);border-color:var(--yp-line);background:var(--yp-card)}
+.yp-ov-status{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:11px 0 5px;padding-top:7px;border-top:1px solid var(--yp-hair);font-size:calc(var(--yp-fs) * .72);color:var(--yp-faint);line-height:1.5}
+.yp-ov-note{min-width:0;overflow-wrap:anywhere}
+.yp-ov-refresh{margin:0;padding:0;border:0;background:transparent;color:var(--yp-muted);font:inherit;font-family:var(--yp-sans);font-size:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--yp-line);text-underline-offset:2px;white-space:nowrap}
+.yp-ov-refresh:hover:not(:disabled){color:var(--yp-ink);text-decoration-color:var(--yp-soft)}
+.yp-ov-headrow,.yp-ov-row{display:grid;grid-template-columns:22px minmax(0,1fr) 92px minmax(76px,auto);align-items:center;column-gap:9px}
+.yp-ov-headrow{padding:2px 0 6px;border-bottom:1px solid var(--yp-hair);font-size:calc(var(--yp-fs) * .68);color:var(--yp-faint);white-space:nowrap}
+.yp-ov-colspark,.yp-ov-colcost{text-align:right}
+.yp-ov-row{padding:8px 0;border-bottom:1px solid var(--yp-hair);min-width:0}
+.yp-ov-row[data-current="true"]{background:linear-gradient(90deg,transparent,var(--yp-card) 12%,var(--yp-card) 88%,transparent)}
+.yp-ov-rank{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .72);color:var(--yp-faint);letter-spacing:.03em}
+.yp-ov-session{min-width:0}
+.yp-ov-titleline{display:flex;align-items:center;gap:6px;min-width:0}
+.yp-ov-name{font-size:calc(var(--yp-fs) * .88);font-weight:500;color:var(--yp-ink);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.yp-ov-tag{font-size:calc(var(--yp-fs) * .66);line-height:1.45;font-weight:500;color:var(--yp-muted);border:1px solid var(--yp-hair);border-radius:999px;padding:0 6px;flex:none}
+.yp-ov-meta{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .7);color:var(--yp-faint);line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.yp-ov-gap{color:var(--yp-warn)}
+.yp-ov-spark{display:flex;align-items:center;justify-content:flex-end;color:var(--yp-soft);min-width:0;height:33px}
+.yp-ov-svg{width:84px;max-width:100%;height:30px;margin:0}
+.yp-ov-empty-spark{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .68);color:var(--yp-faint)}
+.yp-ov-cost{display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right;min-width:0}
+.yp-ov-amount{font-family:var(--yp-mono);font-size:calc(var(--yp-fs) * .86);font-weight:500;color:var(--yp-ink);white-space:nowrap;letter-spacing:-.01em;line-height:1.45}
+.yp-ov-amount[data-state="warn"]{font-family:var(--yp-sans);font-size:calc(var(--yp-fs) * .82);color:var(--yp-warn)}
+.yp-ov-cost-sub{font-size:calc(var(--yp-fs) * .66);color:var(--yp-faint);line-height:1.4;white-space:nowrap}
+.yp-ov-empty{padding:20px 8px 24px;border-top:1px solid var(--yp-hair);text-align:center}
+.yp-ov-empty-title{font-size:calc(var(--yp-fs) * .92);font-weight:500;color:var(--yp-soft);margin:0 0 3px}
+.yp-ov-empty-hint{font-size:calc(var(--yp-fs) * .8);color:var(--yp-faint);margin:0}
+.yp-ov-loading{padding:20px 2px 24px;border-top:1px solid var(--yp-hair);color:var(--yp-muted);font-size:calc(var(--yp-fs) * .8);line-height:1.6}
+.yp-side-cost{display:inline-flex;align-items:center;justify-content:flex-end;flex:none;font-family:var(--dsw-font-family,ui-sans-serif,system-ui,sans-serif);font-size:10px;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:0;color:#5f6b67;white-space:nowrap}
+[data-ds-dark-theme] .yp-side-cost{color:#96a29e}
+.yp-side-cost[data-state="warn"]{color:#8b5c28}
+[data-ds-dark-theme] .yp-side-cost[data-state="warn"]{color:#d3a264}
 
 .yp-stamp{
   display:inline-flex;align-self:flex-start;align-items:center;flex-wrap:wrap;gap:2px 6px;max-width:100%;margin-top:4px;padding:0;
@@ -943,18 +1376,22 @@ window.__ModuleLoader__.load({
   .yp-rail{grid-template-columns:minmax(0,1fr);gap:0}
   .yp-card + .yp-card{border-left:0;border-top:1px solid var(--yp-hair);margin-left:0;padding-left:0}
   .yp-head{padding:12px 14px 0}
+  .yp-nav{padding:5px 14px 0}
+  .yp-overview{padding:13px 14px 0}
   .yp-hero{padding:14px 14px 13px}
   .yp-notices{padding:10px 14px 0}
   .yp-ledger{padding:14px 14px 0}
   .yp-method{margin:10px 14px 0}
   .yp-foot{padding:7px 14px 12px}
   .yp-deck{border-radius:14px;max-height:calc(100vh - 12px)}
-  .yp-hero-money{font-size:clamp(28px,8.8vw,33px)}
-  .yp-live{font-size:9.5px}
+  .yp-hero-money{font-size:clamp(calc(var(--yp-fs) * 2.24),8.8vw,calc(var(--yp-fs) * 2.64))}
+  .yp-live{font-size:calc(var(--yp-fs) * .76)}
   .yp-calls{padding-left:26px}
   .yp-rate{padding:0 6px}
   .yp-rate:nth-child(1),.yp-rate:nth-child(3){padding-left:6px}
   .yp-rate:nth-child(1){padding-left:0}
+  .yp-ov-headrow,.yp-ov-row{grid-template-columns:20px minmax(0,1fr) 76px minmax(70px,auto);column-gap:7px}
+  .yp-ov-svg{width:68px}
 }
 @media (max-width:430px){
   .yp-kicker,.yp-dock-turn{display:none}
@@ -964,8 +1401,21 @@ window.__ModuleLoader__.load({
   .yp-card-title{letter-spacing:0}
   .yp-section-note{display:none}
   .yp-turn-amount{max-width:48%}
-  .yp-turn-sub{font-size:9px}
-  .yp-foot{font-size:8.5px}
+  .yp-turn-sub{font-size:calc(var(--yp-fs) * .72)}
+  .yp-foot{font-size:calc(var(--yp-fs) * .68)}
+  .yp-nav{padding:4px 14px 0;gap:6px}
+  .yp-tab{gap:0}
+  .yp-font{gap:4px}
+  .yp-font-label{display:none}
+  .yp-font-slider{width:48px}
+  .yp-font-value{min-width:36px}
+  .yp-hero{flex-wrap:wrap;gap:8px 12px}
+  .yp-trend{flex:1 1 100%;max-width:none;display:flex;align-items:center;gap:9px;min-width:0}
+  .yp-trend-head{flex-direction:column;align-items:flex-start;gap:0;flex:none}
+  .yp-trend-svg{flex:1 1 auto;width:auto;min-width:0;height:28px;margin-top:0}
+  .yp-ov-headrow,.yp-ov-row{grid-template-columns:20px minmax(0,1fr) minmax(68px,auto);column-gap:7px}
+  .yp-ov-headrow .yp-ov-colspark,.yp-ov-row .yp-ov-spark{display:none}
+  .yp-ov-headrow .yp-ov-colcost{grid-column:3}
 }
 @media (prefers-reduced-motion:reduce){
   .yp-dock *,.yp-stamp *,.yp-deck *{animation:none!important;transition:none!important}
@@ -1035,6 +1485,186 @@ window.__ModuleLoader__.load({
         points.length > 1 ? h('path', { className: 'yp-wave-area', d: area }) : null,
         points.length > 1 ? h('path', { className: 'yp-wave-line', d: line }) : null,
         h('circle', { className: 'yp-wave-dot', cx: xs[xs.length - 1], cy: ys[ys.length - 1], r: 2.2 }))
+    }
+
+    function CostSparkline({ points, width = 132, height = 36, label, className }) {
+      const geom = trendGeometry(points, width, height)
+      if (!geom) return null
+      return h('svg', {
+        className: 'yp-trend-svg' + (className ? ' ' + className : ''),
+        viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': label,
+        preserveAspectRatio: 'xMidYMid meet',
+      },
+      h('line', { className: 'yp-trend-base', x1: 0, y1: geom.baseline, x2: width, y2: geom.baseline }),
+      geom.area ? h('path', { className: 'yp-trend-area', d: geom.area }) : null,
+      h('path', { className: 'yp-trend-line', d: geom.line }),
+      geom.points.map((point, index) => h('circle', {
+        key: index, className: index === geom.points.length - 1 ? 'yp-trend-dot yp-trend-dot-last' : 'yp-trend-dot',
+        cx: point[0], cy: point[1], r: index === geom.points.length - 1 ? 1.9 : 1.05,
+      })))
+    }
+
+    /**
+     * The spark is a read-only summary of the ledger itself: its inputs are
+     * the same priced turn rows and its upper bound. It never feeds back into
+     * any amount and adds no calls, scans or tokens.
+     */
+    function HeroTrend({ turns, t }) {
+      const points = trendPointsFromTurns(turns)
+      const geom = trendGeometry(points, 132, 36)
+      if (!geom) return null
+      return h('div', { className: 'yp-trend' },
+        h('div', { className: 'yp-trend-head' },
+          h('span', null, t('trend.label')),
+          h('span', { className: 'yp-trend-count' }, t('trend.window', { count: fmtCount(geom.points.length) }))),
+        h(CostSparkline, {
+          points, width: 132, height: 36, label: t('trend.aria', { count: fmtCount(geom.points.length) }),
+        }))
+    }
+
+    function SessionOverview({ snapshot, busy, onRefresh, catalog, currentId, t }) {
+      const [sortMode, setSortMode] = useState('expensive')
+      const data = snapshot && isSessionOverview(snapshot.data) ? snapshot.data : null
+      const rows = data ? data.sessions : []
+      const ordered = sortSessionRows(rows, sortMode)
+      const totals = summarizeSessions(rows)
+      const totalLow = bigintOf(totals.low), totalHigh = bigintOf(totals.high)
+      const totalText = totalHigh > 0n
+        ? (totalLow === totalHigh ? money(totalLow) : '≈' + rangeMoney(totalLow, totalHigh))
+        : t('overview.noCost')
+      let note
+      if (!data) {
+        note = snapshot && snapshot.unreachable ? t('overview.unavailable') : t('overview.loading')
+      } else {
+        const bits = []
+        if (Number.isFinite(data.generatedAt)) bits.push(t('overview.generatedAt', { time: dayTimeOf(data.generatedAt) }))
+        if (snapshot.unreachable) bits.push(t('overview.stale'))
+        else if (busy) bits.push(t('overview.refreshing'))
+        if (Number(data.skipped) > 0) bits.push(t('overview.skipped', { count: fmtCount(data.skipped) }))
+        note = bits.join(' · ')
+      }
+      const sortButton = (mode, labelKey, hintKey) => h('button', {
+        type: 'button', className: 'yp-sortbtn', 'aria-pressed': sortMode === mode ? 'true' : 'false',
+        title: t(hintKey), onClick: () => setSortMode(mode),
+      }, t(labelKey))
+      const topId = sortMode === 'expensive' && ordered.length > 0 && Number(ordered[0].pricedCalls) > 0
+        ? ordered[0].id : null
+      let body
+      if (!data) {
+        body = h('div', { className: 'yp-ov-empty' },
+          h('p', { className: 'yp-ov-empty-title' },
+            t(snapshot && snapshot.unreachable ? 'overview.unavailable' : 'overview.loading')),
+          snapshot && snapshot.unreachable
+            ? h('p', { className: 'yp-ov-empty-hint' }, t('overview.unavailableHint'))
+            : null)
+      } else if (ordered.length === 0) {
+        body = h('div', { className: 'yp-ov-empty' },
+          h('p', { className: 'yp-ov-empty-title' }, t('overview.empty')),
+          h('p', { className: 'yp-ov-empty-hint' }, t('overview.emptyHint')))
+      } else {
+        const list = ordered.map((row, index) => {
+          const id = String(row.id)
+          const priced = Number(row.pricedCalls) > 0
+          const unpriced = Number(row.unpricedCalls) > 0
+          const gaps = Number(row.gaps) > 0 ? Number(row.gaps) : 0
+          const calls = (Number(row.pricedCalls) || 0) + (Number(row.unpricedCalls) || 0)
+          const title = sessionDisplayName(row, catalog, t)
+          const amount = sessionCostText(row, t)
+          const trend = trendGeometry(row.trend, 100, 30)
+          const trendLabel = t('overview.rowTrend', { title })
+          const tags = []
+          if (id === String(currentId)) tags.push(h('span', { className: 'yp-ov-tag', key: 'current' }, t('overview.current')))
+          if (id === topId) tags.push(h('span', { className: 'yp-ov-tag', key: 'top' }, t('overview.richest')))
+          return h('div', {
+            className: 'yp-ov-row', key: id, 'data-current': id === String(currentId) ? 'true' : undefined,
+          },
+          h('span', { className: 'yp-ov-rank', 'aria-hidden': 'true' }, String(index + 1).padStart(2, '0')),
+          h('div', { className: 'yp-ov-session' },
+            h('div', { className: 'yp-ov-titleline' },
+              h('span', { className: 'yp-ov-name', title }, title), tags),
+            h('div', { className: 'yp-ov-meta' },
+              t('overview.meta', { calls: fmtCount(calls), tokens: fmtCount(row.totalTokens) }),
+              unpriced ? ' · ' + t('overview.unpricedExtra', { count: fmtCount(row.unpricedCalls) }) : null,
+              gaps > 0 ? h('span', { className: 'yp-ov-gap' }, ' · ' + t('overview.gapsSub', { count: fmtCount(gaps) })) : null)),
+          h('div', { className: 'yp-ov-spark' },
+            trend
+              ? h(CostSparkline, { points: row.trend, width: 100, height: 30, label: trendLabel, className: 'yp-ov-svg' })
+              : h('span', { className: 'yp-ov-empty-spark', 'aria-hidden': 'true' }, '—')),
+          h('div', { className: 'yp-ov-cost' },
+            h('span', { className: 'yp-ov-amount', 'data-state': priced ? 'priced' : 'warn' }, amount),
+            priced && unpriced ? h('span', { className: 'yp-ov-cost-sub' }, t('overview.unpricedExtra', { count: fmtCount(row.unpricedCalls) })) : null,
+            gaps > 0 ? h('span', { className: 'yp-ov-cost-sub' }, t('overview.gapsSub', { count: fmtCount(gaps) })) : null))
+        })
+        body = h(React.Fragment, null,
+          h('div', { className: 'yp-ov-headrow' },
+            h('span', { 'aria-hidden': 'true' }, '#'),
+            h('span', null, t('overview.colSession')),
+            h('span', { className: 'yp-ov-colspark' }, t('overview.colTrend')),
+            h('span', { className: 'yp-ov-colcost' }, t('overview.colCost'))),
+          h('div', { className: 'yp-ov-list' }, list))
+      }
+      return h('section', { className: 'yp-overview', 'aria-label': t('overview.eyebrow') },
+        h('div', { className: 'yp-ov-top' },
+          h('div', { className: 'yp-ov-heading' },
+            h('p', { className: 'yp-eyebrow' }, t('overview.eyebrow')),
+            h('div', { className: 'yp-ov-summary' },
+              h('span', { className: 'yp-ov-sum' }, totalText),
+              data ? h('span', null, t('overview.count', { count: fmtCount(rows.length) })) : null)),
+          h('div', { className: 'yp-ov-sort', role: 'group', 'aria-label': t('overview.sortAria') },
+            h('span', { className: 'yp-ov-sortlabel' }, t('overview.sort')),
+            sortButton('expensive', 'overview.sortExpensive', 'overview.expensiveHint'),
+            sortButton('recent', 'overview.sortRecent', 'overview.recentHint'))),
+        h('div', { className: 'yp-ov-status' },
+          h('span', { className: 'yp-ov-note' }, note),
+          h('button', {
+            type: 'button', className: 'yp-ov-refresh', disabled: busy, title: t('overview.refreshTitle'), onClick: onRefresh,
+          }, t('overview.refresh'))),
+        body,
+        h('p', { className: 'yp-card-note yp-ov-sort-note' }, t('overview.sortNote')))
+    }
+
+    /**
+     * Quiet one-line cost in the native session list. It renders nothing until
+     * the local roll-up is available, so the native list layout is untouched
+     * during startup or service failure.
+     */
+    function SidebarSessionCost({ sessionId, t: rawT }) {
+      const t = translator(rawT)
+      const snapshot = useSessionOverviewFeed()
+      if (sessionId === null || sessionId === undefined) return null
+      const data = snapshot && isSessionOverview(snapshot.data) ? snapshot.data : null
+      if (!data) return null
+      const id = String(sessionId)
+      let row = null
+      for (const item of data.sessions) {
+        if (String(item.id) === id) { row = item; break }
+      }
+      if (!row) return null
+      const priced = Number(row.pricedCalls) > 0
+      const unpriced = Number(row.unpricedCalls) > 0
+      const gaps = Number(row.gaps) > 0 ? Number(row.gaps) : 0
+      const low = bigintOf(row.costLowNano), high = bigintOf(row.costHighNano)
+      let text, title, state = 'priced'
+      if (priced) {
+        const exact = low === high
+        text = exact ? money(low) : '≈' + money(low) + '–' + money(high)
+        title = t(exact ? 'session.costTitle' : 'session.costRangeTitle', {
+          money: exact ? money(low) : rangeMoney(low, high),
+        })
+        if (unpriced) title += ' · ' + t('session.unpricedTitle', { count: fmtCount(row.unpricedCalls) })
+      } else if (unpriced) {
+        state = 'warn'; text = t('common.unpriced')
+        title = t('session.unpricedTitle', { count: fmtCount(row.unpricedCalls) })
+      } else {
+        state = 'warn'; text = t('session.gapBadge', { count: fmtCount(gaps) })
+        title = t('session.gapTitle', { count: fmtCount(gaps) })
+      }
+      if (gaps > 0 && priced) title += ' · ' + t('session.gapTitle', { count: fmtCount(gaps) })
+      return h('span', { className: 'yp-side-cost', 'data-state': state, title, 'aria-label': title }, text)
+    }
+
+    function useSessionCatalog(useSessions) {
+      return typeof useSessions === 'function' ? useSessions(state => state) : undefined
     }
 
     function Anatomy({ view, t }) {
@@ -1380,7 +2010,21 @@ window.__ModuleLoader__.load({
         }))
     }
 
-    function Deck({ view, t, sessionId, panelRef, closeRef, onClose }) {
+    function Deck({ view, t, sessionId, panelRef, closeRef, onClose, catalog }) {
+      const [activeView, setActiveView] = useState('session')
+      const [fontSize, setFontSize] = useFontPreference()
+      const [overviewBusy, setOverviewBusy] = useState(false)
+      const overviewSnapshot = useSessionOverviewFeed()
+      const refreshOverview = useCallback(async () => {
+        setOverviewBusy(true)
+        try { await refreshSessionOverview(true) } finally { setOverviewBusy(false) }
+      }, [])
+      useEffect(() => { void refreshSessionOverview(true) }, [])
+      const chooseView = next => {
+        setActiveView(next)
+        if (panelRef && panelRef.current) panelRef.current.scrollTop = 0
+        if (next === 'overview') void refreshOverview()
+      }
       const totals = view.totals || {}
       const price = view.price || {}
       const rates = useRateFeed(true)
@@ -1429,9 +2073,27 @@ window.__ModuleLoader__.load({
         }, t('deck.cacheSaved', { money: savedText })))
       }
       if (isRange) chips.push(h('span', { className: 'yp-chip yp-chip-warn', key: 'range' }, t('deck.heroRange')))
+      const tab = (id, labelKey) => h('button', {
+        type: 'button', className: 'yp-tab', role: 'tab', 'aria-selected': activeView === id ? 'true' : 'false',
+        'aria-controls': 'yp-view-' + id, onClick: () => chooseView(id),
+      }, t(labelKey))
+      const sessionPanel = h('div', { id: 'yp-view-session', role: 'tabpanel',
+        'aria-label': t('nav.session'), style: activeView === 'session' ? undefined : { display: 'none' } },
+      h('section', { className: 'yp-hero', 'aria-label': t('deck.title') },
+        h('div', { className: 'yp-hero-copy' },
+          h('p', { className: 'yp-eyebrow' }, t(hasPriced ? 'deck.eyebrow' : 'deck.eyebrowWaiting')),
+          h('div', { className: 'yp-hero-money' + (waiting ? ' yp-hero-placeholder' : '') }, heroMoney),
+          chips.length > 0 ? h('div', { className: 'yp-hero-meta' }, chips) : null),
+        h(HeroTrend, { turns, t })),
+      h('div', { className: 'yp-rail' },
+        h(Anatomy, { view, t }),
+        h(TariffCard, { view, t, price: currentPrice, rateFeed: rates })),
+      h(Integrity, { view, t }),
+      h(TurnLedger, { key: sessionId, turns, recent, price: currentPrice, t }),
+      h(MethodDetails, { view, t, price: currentPrice }))
       return h('div', {
         className: 'yp-deck', ref: panelRef, role: 'dialog', 'aria-modal': 'false',
-        'aria-label': t('deck.title'), tabIndex: -1,
+        'aria-label': t('deck.title'), tabIndex: -1, style: { fontSize: fontSize + 'px', '--yp-fs': fontSize + 'px' },
       },
       h('div', { className: 'yp-deck-fore' },
         h('header', { className: 'yp-head' },
@@ -1448,24 +2110,33 @@ window.__ModuleLoader__.load({
               ref: closeRef, type: 'button', className: 'yp-close',
               'aria-label': t('deck.close'), title: t('deck.close'), onClick: onClose,
             }, h(CloseGlyph)))),
-        h('section', { className: 'yp-hero', 'aria-label': t('deck.title') },
-          h('p', { className: 'yp-eyebrow' }, t(hasPriced ? 'deck.eyebrow' : 'deck.eyebrowWaiting')),
-          h('div', { className: 'yp-hero-money' + (waiting ? ' yp-hero-placeholder' : '') }, heroMoney),
-          chips.length > 0 ? h('div', { className: 'yp-hero-meta' }, chips) : null),
-        h('div', { className: 'yp-rail' },
-          h(Anatomy, { view, t }),
-          h(TariffCard, { view, t, price: currentPrice, rateFeed: rates })),
-        h(Integrity, { view, t }),
-        h(TurnLedger, { key: sessionId, turns, recent, price: currentPrice, t }),
-        h(MethodDetails, { view, t, price: currentPrice }),
+        h('div', { className: 'yp-nav' },
+          h('div', { className: 'yp-tabs', role: 'tablist', 'aria-label': t('nav.aria') },
+            tab('session', 'nav.session'),
+            tab('overview', 'nav.overview')),
+          h('label', { className: 'yp-font', title: t('font.aria') },
+            h('span', { className: 'yp-font-label' }, t('font.label')),
+            h('input', {
+              type: 'range', className: 'yp-font-slider', min: FONT_SIZE_MIN, max: FONT_SIZE_MAX, step: FONT_SIZE_STEP,
+              value: fontSize, 'aria-label': t('font.aria'), onChange: event => setFontSize(event.target.value),
+            }),
+            h('output', { className: 'yp-font-value' }, fontSizeLabel(fontSize)))),
+        sessionPanel,
+        h('div', { id: 'yp-view-overview', role: 'tabpanel', 'aria-label': t('nav.overview'),
+          style: activeView === 'overview' ? undefined : { display: 'none' } },
+        h(SessionOverview, {
+          snapshot: overviewSnapshot, busy: overviewBusy, onRefresh: refreshOverview,
+          catalog, currentId: sessionId, t,
+        })),
         h('footer', { className: 'yp-foot' },
           h('span', null, h(BrandMark), t('footer.zero')),
           h('span', null, t('footer.nonfinal')))))
     }
 
-    function YuanPulseDock({ t: rawT, sessionId, useProjection }) {
+    function YuanPulseDock({ t: rawT, sessionId, useProjection, useSessions }) {
       const t = translator(rawT)
       const view = typeof useProjection === 'function' ? useProjection(PROJECTION_KEY) : undefined
+      const sessionCatalog = useSessionCatalog(useSessions)
       const [open, setOpen] = useState(false)
       const uid = String(useId()).replace(/[^a-zA-Z0-9_-]/g, '')
       const triggerId = 'yp-trigger-' + uid
@@ -1636,7 +2307,7 @@ window.__ModuleLoader__.load({
           }))),
         open && hasView
           ? h(Deck, {
-            view, t, sessionId, panelRef, closeRef, onClose: closeAndRestore,
+            view, t, sessionId, panelRef, closeRef, onClose: closeAndRestore, catalog: sessionCatalog,
           })
           : null)
     }
@@ -1677,6 +2348,9 @@ window.__ModuleLoader__.load({
       formatters: Object.freeze({
         money, rangeMoney, perMillion, rateRange, splitDisplay,
         isRateStatus, priceAtTime, syncDisplay,
+        clampFontSize, fontSizeLabel, readFontPreference, saveFontPreference,
+        isNanoString, isSessionOverview, sortSessionRows, summarizeSessions,
+        trendGeometry, trendPointsFromTurns, sessionDisplayName, sessionCostText,
       }),
       apply(ctx) {
         installStyle()
@@ -1691,6 +2365,11 @@ window.__ModuleLoader__.load({
             name: 'conversation.chat.turnTail', id: 'yuanpulse.turn', order: 41, locale: NS,
           }, YuanPulseStamp)
         )), 'dsh-yuanpulse: turn tail')
+        ctx.effect(() => ctx.slots.inject('sidebar.session.row.trailing', () => (
+          ctx.slots.register({
+            name: 'sidebar.session.row.trailing', id: 'yuanpulse.sessionCost', order: 60, locale: NS,
+          }, SidebarSessionCost)
+        )), 'dsh-yuanpulse: sidebar session cost')
       },
     }
   },

@@ -8,6 +8,7 @@
  */
 import { yuanPulseProjection } from './src/projection.js'
 import { RATE_ROUTE_PATH, createRateSync } from './src/rate-sync.js'
+import { SESSION_ROUTE_PATH, createSessionOverview } from './src/session-overview.js'
 
 export const name = '@local/dsh-yuanpulse'
 export const inject = ['sessionProjections']
@@ -30,6 +31,18 @@ export async function apply(ctx) {
       kind: 'exact',
       path: RATE_ROUTE_PATH,
       resource: request => rateSync.handleRequest(request),
+    }))
+  })
+
+  // A separate read model over the existing per-session projections powers
+  // the sidebar cost chip and the ledger's cross-session overview. It is
+  // optional too, and stays entirely local (no model, no prompt content).
+  ctx.inject(['sessionQuery', 'webServer'], (sub) => {
+    const sessionOverview = createSessionOverview({ query: sub.sessionQuery })
+    sub.effect(() => sub.webServer.register({
+      kind: 'exact',
+      path: SESSION_ROUTE_PATH,
+      resource: request => sessionOverview.handleRequest(request),
     }))
   })
 }
